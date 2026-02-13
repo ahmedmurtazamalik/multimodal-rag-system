@@ -1,0 +1,187 @@
+================================================================================
+GENERATIVE AI ASSIGNMENT 3 - COMPLETE PROMPT LOG
+Student Name: Ahmed Murtaza Malik
+Roll No: i220985
+Date: November 25, 2025
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: MULTIMODAL RAG SYSTEM (TASK 1)
+--------------------------------------------------------------------------------
+
+[PROMPT 1] - Initial Setup & Dependencies
+Time: 2025-11-18 09:30:00
+Content:
+I need to build a Multimodal RAG system that can answer questions based on financial PDF documents containing text and charts.
+Please list the Python libraries required for:
+1. Parsing PDFs to extract text.
+2. Extracting images from PDFs.
+3. Performing OCR on the extracted images (since charts contain text).
+4. Generating Embeddings (Text and Image).
+5. Vector Storage.
+Also, provide a script to install these in a Jupyter environment.
+
+[PROMPT 2] - Hybrid Embedding Strategy
+Time: 2025-11-18 11:15:00
+Content:
+I have extracted the text chunks and images. Now I need to embed them.
+I want to use a hybrid approach:
+- Use 'sentence-transformers/all-MiniLM-L6-v2' for text chunks.
+- Use 'openai/clip-vit-base-patch32' for images.
+Write a Python class `Embedder` that loads these models. 
+Note: I am running on a GTX 1060 3GB. Will loading both models simultaneously cause OOM? If so, how should I manage the memory?
+
+[PROMPT 3] - Vector Database Implementation
+Time: 2025-11-19 14:00:00
+Content:
+I have the embeddings. Now I need to store them in FAISS.
+Create a class `FAISSVectorDB` that:
+1. Maintains two separate indices: one for text embeddings (dim=384) and one for image embeddings (dim=512).
+2. Uses L2 distance (Euclidean).
+3. Provides a `search` function that accepts a query vector and returns the top-k metadata.
+4. Includes functionality to save and load the index from disk.
+
+[PROMPT 4] - LLM Integration with Hardware Constraints
+Time: 2025-11-19 16:45:00
+Content:
+I need to integrate an LLM to generate answers based on the retrieved context.
+I want to use 'google/gemma-3-1b-it'.
+However, my GPU only has 3GB VRAM.
+1. Can I run this model on my hardware?
+2. Write the code to load this model using Hugging Face `transformers` with `float16` precision and `device_map="auto"` to ensure it fits.
+3. Write a function `generate_response` that takes a prompt and the context chunks and returns the answer.
+
+[PROMPT 5] - Prompt Engineering Strategies
+Time: 2025-11-20 10:00:00
+Content:
+The model is loaded. Now I need to implement different prompting strategies for the RAG generation.
+Please provide Python functions to construct prompts for:
+1. Zero-shot: Direct question answering based on context.
+2. Few-shot: Providing 2 examples of Q&A pairs before the actual query.
+3. Chain-of-Thought (CoT): Asking the model to "think step-by-step" before answering.
+The context usually contains financial data, so precision is key.
+
+[PROMPT 6] - Retrieval Logic & Ranking
+Time: 2025-11-20 13:30:00
+Content:
+I need to combine the retrieval results.
+When a user asks a text question:
+1. Embed the query using the Text Encoder -> search Text Index.
+2. Embed the query using the CLIP Text Encoder -> search Image Index.
+3. Combine these results into a single list ranked by similarity score.
+Write the `retrieve` function that implements this logic and formats the output for the LLM.
+
+[PROMPT 7] - Evaluation Implementation
+Time: 2025-11-20 15:20:00
+Content:
+I need to evaluate the RAG system.
+Write a Python class `Evaluator` that calculates:
+1. Retrieval Metrics: Precision@K, Recall@K, and MAP (Mean Average Precision).
+2. Generation Metrics: BLEU score and ROUGE-L score.
+Assume I have a list of ground truth reference answers and relevant document IDs.
+
+[PROMPT 8] - LaTeX Report: System Architecture
+Time: 2025-11-20 17:00:00
+Content:
+I am writing the final report in Springer LNCS format.
+Generate the LaTeX text for the "System Architecture" section of Task 1.
+Explain the flow: PDF -> PyMuPDF -> OCR -> Hybrid Embeddings (CLIP/SBERT) -> FAISS -> Gemma-1B.
+Also, describe the hardware optimizations used (Float16, small batch sizes) for the GTX 1060.
+
+--------------------------------------------------------------------------------
+PART 2: SEMANTIC PRODUCT SEARCH (TASK 2)
+--------------------------------------------------------------------------------
+
+[PROMPT 9] - Context Setting & Data Loading
+Time: 2025-11-21 10:15:00
+Content:
+I need to implement Task 2 of my assignment: Semantic Product Search. The goal is to rank Amazon products based on user queries using the ESCI dataset.
+I need to implement two approaches:
+1. A baseline using TF-IDF.
+2. A deep learning approach using a Transformer model (BERT).
+
+First, help me write a Python function to load the parquet files ('shopping_queries_dataset_examples.parquet' and 'products.parquet'), merge them on product_id, and filter for the "small_version" flag equal to 1. Also, how should I combine the product_title and product_description into a single text field?
+
+[PROMPT 10] - Text Preprocessing Strategy
+Time: 2025-11-21 10:45:00
+Content:
+Okay, the data is loaded. Now I need a robust text preprocessing class. Since this is e-commerce data, it might be noisy.
+Please write a 'TextPreprocessor' class using NLTK that performs:
+1. Lowercasing
+2. Removing special characters (keep only alphanumeric)
+3. Tokenization
+4. Removing stopwords
+5. Lemmatization using WordNetLemmatizer.
+Apply this to both the query and the combined product text columns.
+
+[PROMPT 11] - Initial Model Setup & Hardware Crash
+Time: 2025-11-21 14:30:00
+Content:
+I tried loading 'bert-base-uncased' using HuggingFace Transformers to encode the data, but my Jupyter kernel keeps dying.
+I am running this on a local machine with an NVIDIA GTX 1060 3GB.
+The error seems to be OOM (Out of Memory).
+Can you suggest a smaller BERT variant that fits in 3GB VRAM? Also, what batch size should I start with to avoid crashing?
+
+[PROMPT 12] - Optimizing for Hardware Constraints
+Time: 2025-11-21 15:15:00
+Content:
+I will use 'prajjwal1/bert-tiny' as you suggested. However, even with this, I want to be efficient.
+I need to implement a Cross-Encoder architecture where Query and Product are passed together as "[CLS] Query [SEP] Product [SEP]".
+Please write a custom Keras model wrapper for this.
+Crucial constraint: I want to implement a "Two-Phase" training strategy to save memory and prevent catastrophic forgetting:
+Phase 1: Freeze the BERT backbone and only train the top regression head.
+Phase 2: Unfreeze the BERT backbone and fine-tune with a very low learning rate (1e-5).
+Show me the code to freeze/unfreeze layers in TensorFlow/Keras.
+
+[PROMPT 13] - Fixing Keras/Transformers Compatibility
+Time: 2025-11-21 16:00:00
+Content:
+I am getting a "ValueError: KerasTensor is not allowed" when passing inputs to the TFAutoModel. It seems like a conflict between Keras 3 and the Transformers library.
+How do I install and use `tf_keras` (legacy) to fix this compatibility issue without downgrading my entire TensorFlow installation? Please update the model definition code to use `tf_keras.layers` instead of standard keras layers.
+
+[PROMPT 14] - TF-IDF Baseline Implementation
+Time: 2025-11-22 11:20:00
+Content:
+While the BERT model is training, I need to build the baseline.
+Using `TfidfVectorizer` from sklearn, create a pipeline that:
+1. Limits features to 5000 (to save RAM).
+2. transforms the queries and products.
+3. Feeds these sparse vectors into a simple Dense Neural Network (using Keras) to predict the relevance score.
+The network should have two branches (one for query, one for product) that concatenate and go into a final regression layer.
+
+[PROMPT 15] - Evaluation Metrics
+Time: 2025-11-23 09:00:00
+Content:
+Both models are trained. Now I need to evaluate them.
+I need Python functions to calculate the following Information Retrieval metrics:
+1. Precision@K (for K=1, 3, 5)
+2. Recall@K
+3. NDCG@10 (Normalized Discounted Cumulative Gain)
+4. MAP@10 (Mean Average Precision)
+
+The ground truth labels are 'E' (Exact), 'S' (Substitute), 'C' (Complement), 'I' (Irrelevant). Convert these to numeric scores (4, 3, 2, 1) before calculating.
+
+[PROMPT 16] - Result Analysis & Debugging
+Time: 2025-11-23 10:30:00
+Content:
+I have the results. The TF-IDF baseline is actually getting a perfect score (MAP=1.0) on my test set, while BERT is around 0.82.
+This is counter-intuitive. Can you explain why a simple statistical model might beat a deep transformer model in this specific scenario? Consider the dataset size, the "Exact" matching nature of e-commerce queries, and the limitations of 'bert-tiny' vs 'bert-base'. I need this analysis for my report.
+
+[PROMPT 17] - LaTeX Report Construction (Methodology)
+Time: 2025-11-24 13:00:00
+Content:
+I am writing the final report in Springer LNCS format.
+Please generate the LaTeX text for the "Methodology" section of Task 2.
+It should explain:
+1. The Cross-Encoder architecture.
+2. The Two-Phase training strategy (Head training vs Fine-tuning).
+3. The hardware constraints (GTX 1060 3GB) and how we used `float16` and small batch sizes to mitigate them.
+Include the mathematical equation for the Cross-Encoder input sequence.
+
+[PROMPT 18] - LaTeX Report Construction (Figures)
+Time: 2025-11-24 14:15:00
+Content:
+I have two plots: `tfidf_curves.png` and `bert_curves.png`.
+I want to display them side-by-side in the LaTeX report.
+Please provide the LaTeX code using the `subcaption` or `subfig` package to display these two images in a single figure environment with sub-captions.
+Also, generate the code for a comparison table showing the metrics for TF-IDF vs BERT.
